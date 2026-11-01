@@ -1,69 +1,149 @@
-# First Aid Awareness — Kotlin version (Phase 1: bug-fix release)
+# First Aid Awareness App 🚑
 
-An offline-first first-aid **awareness** app for the Innovation & Design Thinking Lab (AID151/AID251).
-It has a Kotlin / Compose Multiplatform app (Android, desktop, iOS code) and the original Python/Tkinter
-version in `python_reference/`, kept as a behaviour reference.
+An offline-first, cross-platform **First-Aid Awareness & Guidance Application** built with **Kotlin Multiplatform (KMP)** and **Jetpack Compose Multiplatform**. 
 
-## Status (be honest in your viva)
+Developed for the **Innovation & Design Thinking Lab (AID151/AID251)**.
 
-- Phase 1 fixes are in the code, but **the Kotlin project has not been compiled by the person who prepared
-  these changes** (no Android SDK or internet was available). Your first Gradle sync and test run is the
-  first real verification. Fix anything it reports before presenting.
-- **Android and Windows desktop** are the targets to demonstrate. The iOS entry point exists, but there is
-  **no Xcode `iosApp` project** in this repository, so the app cannot be run on an iPhone yet.
-- The first-aid content is a simplified summary of the cited sources and has **not been reviewed by a
-  medical professional**. Do not present it as medically verified.
+---
 
-## One-time setup
+## 🌟 Vision & Core Philosophy
 
-1. Install **JDK 21**. In Android Studio: *Settings → Build, Execution, Deployment → Build Tools → Gradle →
-   Gradle JDK* → choose JDK 21.
-2. Install Android Studio with **Android SDK Platform 35**.
-3. Create the Gradle wrapper once (the zip cannot contain the wrapper JAR). In a terminal, in the project root:
+$$\text{LEARN} \longrightarrow \text{ASSIST} \longrightarrow \text{ESCALATE}$$
 
+The application provides quick, structured, step-by-step guidance during emergency situations, helps users learn first-aid procedures beforehand, and facilitates immediate emergency escalation.
+
+---
+
+## 🚀 Key Features
+
+- 🚑 **Guided Emergency Triage**: Interactive decision-tree pathways for Choking, Severe Bleeding, Burns, Heart Attack, Cardiac Arrest, and more.
+- 📚 **Comprehensive Learning Library**: Detailed first-aid topics and protocols based on cited guidelines (Red Cross, NHS, WHO).
+- 🎒 **First-Aid Kit Explorer**: Visual showcase of essential first-aid supplies with high-resolution item images and usage tips.
+- 🧠 **Interactive Knowledge Quiz**: Customizable quizzes (5, 10, or 20 questions) with instant answer feedback and score reporting.
+- 🌐 **Multi-Language Support (English & Hindi)**: Full bilingual UI and medical content switching on the fly.
+- 🌓 **Dynamic Light & Dark Themes**: Customizable visual themes (Light, Dark, and System default).
+- 🚨 **Emergency Escalation**: One-tap emergency call shortcut (`112` for India) on supported mobile devices.
+- 🔍 **Full-Text Search**: Instant search across all first-aid lessons and emergency guidance protocols.
+- 📶 **100% Offline-First**: All data, lessons, icons, and images are bundled locally. No internet connection required.
+
+---
+
+## 🏗️ Technology Stack & Architecture
+
+- **Language & Core Framework**: Kotlin 2.1+, Kotlin Multiplatform (KMP)
+- **UI Framework**: Jetpack Compose Multiplatform (Compose for Desktop & Android)
+- **Architecture Pattern**: Unidirectional Data Flow (State & Event model)
+- **Serialization**: `kotlinx.serialization` (JSON parsing)
+- **Build System**: Gradle 8.11+ / AGP 8.8+ / Java 21
+- **CI/CD**: GitHub Actions (automated cross-platform testing & installer packaging)
+- **Legacy Prototype**: Python 3.12 / Tkinter desktop reference app (`python_reference/`)
+
+---
+
+## 📂 Project Structure
+
+```text
+first-aid-awareness/
+├── composeApp/                     # Main Compose Multiplatform Application Module
+│   ├── src/
+│   │   ├── commonMain/             # Shared UI & Business Logic (Kotlin Multiplatform)
+│   │   │   ├── composeResources/   # Bundled assets (JSON data, images, icons)
+│   │   │   └── kotlin/com/ben/firstaid/
+│   │   │       ├── App.kt          # Main Navigation & App Composables
+│   │   │       ├── AppState.kt     # Global State Management
+│   │   │       ├── Model.kt        # Data Models
+│   │   │       ├── Logic.kt        # Triage & Quiz Logic
+│   │   │       ├── Translation.kt  # Multi-language Engine (EN / HI)
+│   │   │       ├── Theme.kt        # Material 3 Color Schemes & Themes
+│   │   │       └── ...             # Screen composables & utilities
+│   │   ├── androidMain/            # Android Specific Entry Point & Platform Code
+│   │   ├── desktopMain/            # Desktop JVM Specific Launcher & Platform Code
+│   │   ├── iosMain/                # iOS ViewController Entry Point
+│   │   ├── commonTest/             # Unit tests for shared logic
+│   │   └── desktopTest/            # Unit tests for bundled data & JSON structures
+├── python_reference/               # Legacy Python/Tkinter Desktop Reference Version
+├── docs/                           # Architecture, Design Journal, Viva Code Maps
+└── .github/workflows/              # GitHub Actions CI/CD Workflows
+```
+
+---
+
+## 🛠️ Prerequisites & Setup
+
+1. **Java Development Kit (JDK)**: JDK 21 is required.
+   - Configure in Android Studio: *Settings → Build, Execution, Deployment → Build Tools → Gradle → Gradle JDK* $\rightarrow$ Select JDK 21.
+2. **Android Studio**: Android Studio Ladybug (or newer) with **Android SDK Platform 35** installed.
+3. **WiX Toolset v3.11+** *(Windows only, required for `.msi` package build)*:
+   ```powershell
+   winget install --id WiXToolset.WiXToolset
    ```
-   gradle wrapper --gradle-version 9.5.0
-   ```
 
-   If `gradle` is not installed, open the project in Android Studio, let it sync, then open its Terminal and
-   run `./gradlew wrapper --gradle-version 9.5.0` (or `.\gradlew.bat ...` on Windows PowerShell).
-   This creates `gradlew`, `gradlew.bat` and `gradle/wrapper/gradle-wrapper.jar`. Commit all three.
-4. Open the project folder in Android Studio and let Gradle sync finish (needs internet the first time).
+---
 
-## Run
+## ⚡ Execution & Packaging Guide
 
-| What | Command (from the project root) |
-|---|---|
-| Windows/Linux/macOS desktop app | `.\gradlew.bat :composeApp:run` (Windows) or `./gradlew :composeApp:run` |
-| Android | Select the `composeApp` configuration in Android Studio, pick an emulator or a phone with USB debugging, press Run |
-| Android debug APK | `.\gradlew.bat :composeApp:assembleDebug` → `composeApp\build\outputs\apk\debug\` |
-| **Kotlin unit tests** | `.\gradlew.bat :composeApp:desktopTest` |
-| Python version | `cd python_reference` then `py main.py` |
-| Python unit tests | `cd python_reference` then `python -m unittest discover -s tests -p "test_*.py"` |
+### 1. Running the App
 
-Test reports: `composeApp/build/reports/tests/desktopTest/index.html`.
+| Target Platform | Command (from project root) |
+| :--- | :--- |
+| **Windows Desktop App** | `.\gradlew.bat :composeApp:run` |
+| **Linux / macOS Desktop App** | `./gradlew :composeApp:run` |
+| **Android App** | Select `composeApp` run configuration in Android Studio $\rightarrow$ Press **Run ▶** |
+| **Python Reference App** | `cd python_reference && python main.py` |
 
-## What the app does
+---
 
-Home · Guided First Aid (questions → awareness pathway → sources) · Learn · First-Aid Kit (with pictures) ·
-Knowledge Quiz (category, 5/10/20 questions, feedback after each answer, score) · Search · Emergency Help
-(tap-to-call 112 on phones) · Sources (clickable links) · About. An **Emergency** button is always visible
-in the top bar. The Android Back button and the in-app Back button work on every screen.
+### 2. Building Installers & Packages
 
-## Safety
+| Target Package | Output Format | Command | Output Directory |
+| :--- | :--- | :--- | :--- |
+| **Windows Installer** | `.msi` | `.\gradlew.bat :composeApp:packageMsi` | `composeApp/build/compose/binaries/main/msi/` |
+| **Linux Package** | `.deb` | `./gradlew :composeApp:packageDeb` | `composeApp/build/compose/binaries/main/deb/` |
+| **macOS Installer** | `.dmg` | `./gradlew :composeApp:packageDmg` | `composeApp/build/compose/binaries/main/dmg/` |
+| **Android Debug APK** | `.apk` | `.\gradlew.bat :composeApp:assembleDebug` | `composeApp/build/outputs/apk/debug/` |
+| **iOS App Bundle** | `.ipa` | `./gradlew :composeApp:packageIpa` | `FirstAidAwareness-iOS.ipa` |
 
-This app is for first-aid awareness and education. It is not a diagnostic tool and does not replace emergency
-services, professional medical care or certified first-aid training. In India, call **112**.
+---
 
-## Before you submit
+### 3. Running Unit Tests
 
-- Fill in `docs/image_credits.md` (source and licence of every kit picture).
-- Fill in `docs/design_journal_template.md` with your real interviews, survey, problem statement, ideas and test results.
-- Read `docs/kotlin_code_map_and_viva.md` and be able to explain each file in your own words.
-- Do not zip the `.idea/`, `build/` or `.gradle/` folders (the `.gitignore` already excludes them).
+```bash
+# Run Kotlin Multiplatform unit tests
+.\gradlew.bat :composeApp:desktopTest
 
-## Phase 2 ideas (not done yet)
+# Run Python reference unit tests
+cd python_reference && python -m unittest discover -s tests -p "test_*.py"
+```
 
-Saved quiz history and bookmarks, more situations (for example snakebite, seizure, poisoning, fainting),
-recovery-position and hands-only CPR lessons **with cited sources and expert review**, Hindi text,
-vector icons, an Xcode `iosApp` project, Compose Multiplatform version upgrade.
+*HTML Test Reports:* `composeApp/build/reports/tests/desktopTest/index.html`
+
+---
+
+## 🧪 Quality Assurance & CI/CD
+
+The project features automated CI workflow checks via **GitHub Actions** (`.github/workflows/platform-builds.yml`) that automatically trigger on push/pull requests:
+- ✅ **Unit Tests**: Runs Kotlin desktop JVM tests and Python reference unit tests.
+- 📦 **Cross-Platform Packaging**: Builds `.msi` (Windows), `.deb` (Linux), `.dmg` (macOS), `.apk` (Android), and `.ipa` (iOS) packages.
+
+---
+
+## 📖 Documentation & Viva Resources
+
+Detailed design rationale, architectural diagrams, and viva preparation guides are stored in the [`docs/`](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs) directory:
+- [Architecture Overview](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/architecture.md)
+- [Kotlin Code Map & Viva Guide](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/kotlin_code_map_and_viva.md)
+- [Design Journal](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/design_journal_template.md)
+- [Hindi Translation Notes](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/hindi_translation_notes.md)
+- [Image Credits & Licensing](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/image_credits.md)
+
+---
+
+## ⚠️ Medical Disclaimer
+
+> **IMPORTANT**: This application is strictly for **first-aid awareness, education, and instructional reference**. It is **not** a medical diagnostic tool and does **not** replace certified first-aid training, professional medical advice, or emergency medical services. In any real life-threatening emergency, immediately contact your local emergency services (In India, call **112**).
+
+---
+
+## 📄 License & Credits
+
+Created as part of the **Innovation & Design Thinking Lab**. Medical guidance summarized from publicly available guidelines by the **Red Cross**, **NHS**, and **WHO**.
