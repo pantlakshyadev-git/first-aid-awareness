@@ -155,4 +155,8 @@ internal val hindiUi: Map<String, String> = mapOf(
     "Good start. Revisit the Learn section and try again." to "अच्छी शुरुआत। \"सीखें\" भाग फिर से पढ़ें और दोबारा कोशिश करें।",
     "Use this as a learning checkpoint. Review the topics and try the quiz again." to "इसे सीखने की जाँच के रूप में लें। विषयों को दोहराएँ और प्रश्नोत्तरी फिर से आज़माएँ।",
     "112 is India's unified emergency number for urgent assistance, including ambulance, police and fire services. Some local or state services may also use other numbers." to "112 भारत का एकीकृत आपातकालीन नंबर है, जो एम्बुलेंस, पुलिस और अग्निशमन सेवाओं सहित तत्काल सहायता के लिए है। कुछ स्थानीय या राज्य-स्तरीय सेवाएँ अन्य नंबर भी इस्तेमाल कर सकती हैं।",
+    "Kit" to "किट",
+    "More" to "और",
+    "Additional tools, references and app settings." to "अतिरिक्त सुविधाएँ, संदर्भ और ऐप की सेटिंग्स।",
+
 )
