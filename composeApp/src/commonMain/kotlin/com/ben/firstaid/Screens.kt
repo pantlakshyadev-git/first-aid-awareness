@@ -101,6 +101,29 @@ internal fun HomeScreen(state: AppState) {
 }
 
 @Composable
+internal fun MoreScreen(state: AppState) {
+    val entries = listOf(
+        Screen.Quiz to "Practise your understanding with a short quiz.",
+        Screen.Search to "Find topics across lessons, guidance and kit items.",
+        Screen.Emergency to "Review key emergency reminders.",
+        Screen.Sources to "Review references used by the educational content.",
+        Screen.About to "Project purpose and safety disclaimer.",
+        Screen.Settings to "Choose a light, dark or system default theme.",
+    )
+    Page {
+        PageTitle(tr("More"), tr("Additional tools, references and app settings."))
+        entries.forEach { (screen, description) ->
+            InfoCard(
+                title = tr(screen.title),
+                body = tr(description),
+                icon = screenIcon(screen),
+                onClick = { state.openTab(screen) },
+            )
+        }
+    }
+}
+
+@Composable
 private fun LanguagePicker(state: AppState) {
     AppCard {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
