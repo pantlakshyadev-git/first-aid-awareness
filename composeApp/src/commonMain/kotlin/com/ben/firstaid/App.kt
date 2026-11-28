@@ -179,6 +179,7 @@ private fun ScreenHost(state: AppState, themeController: ThemeController) {
             Screen.Sources -> SourcesScreen(state)
             Screen.About -> AboutScreen()
             Screen.Settings -> SettingsScreen(themeController.mode, themeController::select)
+            Screen.More -> MoreScreen(state)
         }
     }
 }
@@ -317,8 +318,12 @@ private val bottomItems = listOf(
     Screen.Home to "Home",
     Screen.Guide to "Guide",
     Screen.Learn to "Learn",
-    Screen.Quiz to "Quiz",
-    Screen.Search to "Search",
+    Screen.Kit to "Kit",
+    Screen.More to "More",
+)
+
+private val moreScreens = setOf(
+    Screen.Quiz, Screen.Search, Screen.Emergency, Screen.Sources, Screen.About, Screen.Settings,
 )
 
 @Composable
@@ -328,7 +333,8 @@ private fun BottomNav(state: AppState) {
         tonalElevation = 6.dp,
     ) {
         bottomItems.forEach { (screen, label) ->
-            val selected = state.current.section == screen
+            val selected = state.current.section == screen ||
+                (screen == Screen.More && state.current.section in moreScreens)
             NavigationBarItem(
                 selected = selected,
                 onClick = { state.openTab(screen) },
