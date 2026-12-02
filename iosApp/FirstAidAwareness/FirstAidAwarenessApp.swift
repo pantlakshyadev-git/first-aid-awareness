@@ -15,7 +15,6 @@ struct FirstAidAwarenessApp: App {
     var body: some Scene {
         WindowGroup {
             ComposeRootView()
-                .ignoresSafeArea()
         }
     }
 }
