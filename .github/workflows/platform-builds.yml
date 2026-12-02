@@ -137,13 +137,6 @@ jobs:
             -derivedDataPath build/ios-simulator \
             CODE_SIGNING_ALLOWED=NO \
             build
-      - name: Upload iOS Simulator app
-        uses: actions/upload-artifact@v4
-        with:
-          name: FirstAidAwareness-iOS-simulator-app
-          path: build/ios-simulator/Build/Products/Debug-iphonesimulator/FirstAidAwareness.app
-          if-no-files-found: error
-          retention-days: 30
 
   release:
     name: Publish GitHub Release
