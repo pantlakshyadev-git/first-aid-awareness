@@ -106,9 +106,8 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-# A valid iOS IPA requires a real Xcode application target and signing.
-# The previous framework-only ZIP was not installable, so it is intentionally
-# not published as an IPA until the iOS app target is implemented.
+# The iOS host app is built for the Simulator here. A device-installable IPA
+# remains disabled until Apple signing and a device/archive workflow are configured.
 
 
   ios-simulator:
@@ -138,6 +137,13 @@ jobs:
             -derivedDataPath build/ios-simulator \
             CODE_SIGNING_ALLOWED=NO \
             build
+      - name: Upload iOS Simulator app
+        uses: actions/upload-artifact@v4
+        with:
+          name: FirstAidAwareness-iOS-simulator-app
+          path: build/ios-simulator/Build/Products/Debug-iphonesimulator/FirstAidAwareness.app
+          if-no-files-found: error
+          retention-days: 30
 
   release:
     name: Publish GitHub Release
