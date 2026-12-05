@@ -154,7 +154,7 @@ private fun QuizQuestionPage(state: AppState, session: QuizSession) {
                     Text(tr("Exit quiz"))
                 }
                 Button(
-                    onClick = { session.next() },
+                    onClick = { state.advanceQuiz() },
                     enabled = session.answered,
                     shape = RoundedCornerShape(10.dp),
                 ) {
