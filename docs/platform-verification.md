@@ -5,7 +5,7 @@
 - `python -m unittest discover -s tests -p "test_*.py"` inside `python_reference/` — original tests.
 - GitHub Actions (`.github/workflows/platform-builds.yml`) runs both test sets, then packages desktop, builds the
   Android debug APK and compiles the iOS simulator target. It needs the Gradle wrapper to be committed.
-A green workflow proves the code builds and the tests pass. It does not prove the screens look right.
+A green workflow proves the automated build steps and tests pass. It does not prove the screens look right, verify real-device behavior, or certify the medical guidance.
 
 ## Manual (Android phone and Windows desktop at least)
 1. App starts and shows Home (no data error).
@@ -21,6 +21,6 @@ A green workflow proves the code builds and the tests pass. It does not prove th
 10. Airplane mode: everything except "Open link" still works.
 
 ## Platform notes
-- iOS needs a Mac, Xcode and an `iosApp` Xcode project (not in this repository yet).
+- iOS: `iosApp/project.yml` generates the Xcode host project with XcodeGen. CI targets an unsigned iOS Simulator build. A device-installable IPA still requires Apple signing credentials, archive/export configuration, and physical-device testing.
 - Debian package names must be lowercase without spaces; the build sets `first-aid-awareness`.
 Record failures with the toolchain versions. Do not call a platform verified because the code compiles.
