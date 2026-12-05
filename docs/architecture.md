@@ -8,9 +8,11 @@ All shared code is in `composeApp/src/commonMain/kotlin/com/ben/firstaid/`.
 | `Logic.kt` | Pure logic with no UI: rule engine, data validator, search, quiz maker, `QuizSession`. Unit-tested. |
 | `AppState.kt` | Screens, navigation back stack, answers, search text, quiz. Survives screen changes and rotation. |
 | `App.kt` | Loads and validates the JSON, then draws the top bar, side/bottom navigation and the current screen. |
-| `Screens.kt` | Home, Guided First Aid, Guidance, Learn, Kit, Search, Emergency, Sources, About. |
+| `Screens.kt` | Home, Guided First Aid, Guidance, Learn, Kit, More, Quiz, Search, Emergency, Sources, About, Settings, and detail screens. |
 | `QuizScreen.kt` | Quiz setup, one question at a time, result. |
-| `Ui.kt` | Shared building blocks: theme, cards, radio rows, tap-to-call button, kit image. |
+| `Ui.kt` | Shared building blocks: cards, radio rows, tap-to-call button, kit image, and reusable layout elements. |
+| `Translation.kt` / `UiStrings.kt` | English/Hindi content overlay and fixed interface strings. |
+| `Theme.kt` | Light and dark Material 3 color schemes. |
 | `Platform.kt` | `expect` declarations: can the device place calls, and the Android Back handler. |
 
 Platform folders: `androidMain` (MainActivity, manifest, Back handler), `desktopMain` (window, main),
