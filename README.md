@@ -17,9 +17,9 @@ The application provides quick, structured, step-by-step guidance during emergen
 ## 🚀 Key Features
 
 - 🚑 **Guided Emergency Triage**: Interactive decision-tree pathways for Choking, Severe Bleeding, Burns, Heart Attack, Cardiac Arrest, and more.
-- 📚 **Comprehensive Learning Library**: Detailed first-aid topics and protocols based on cited guidelines (Red Cross, NHS, WHO).
+- 📚 **Learning Library with Visual Summaries**: Five educational lessons with visual recaps, based on the references listed in the app.
 - 🎒 **First-Aid Kit Explorer**: Visual showcase of essential first-aid supplies with high-resolution item images and usage tips.
-- 🧠 **Interactive Knowledge Quiz**: Customizable quizzes (5, 10, or 20 questions) with instant answer feedback and score reporting.
+- 🧠 **Interactive Knowledge Quiz**: Customizable quizzes (5, 10, or 20 questions) from a 24-question bank across six categories with instant answer feedback and score reporting.
 - 🌐 **Multi-Language Support (English & Hindi)**: Full bilingual UI and medical content switching on the fly.
 - 🌓 **Dynamic Light & Dark Themes**: Customizable visual themes (Light, Dark, and System default).
 - 🚨 **Emergency Escalation**: One-tap emergency call shortcut (`112` for India) on supported mobile devices.
@@ -35,7 +35,7 @@ The application provides quick, structured, step-by-step guidance during emergen
 - **Architecture Pattern**: Unidirectional Data Flow (State & Event model)
 - **Serialization**: `kotlinx.serialization` (JSON parsing)
 - **Build System**: Gradle 8.14.3 / Android Gradle Plugin 8.11.1 / Java 21
-- **CI/CD**: GitHub Actions (automated cross-platform testing & installer packaging)
+- **CI/CD**: GitHub Actions (automated tests and Android/desktop installer packaging; iOS Simulator CI is deferred until the final roadmap stage)
 - **Legacy Prototype**: Python 3.12 / Tkinter desktop reference app (`python_reference/`)
 
 ---
@@ -123,7 +123,7 @@ cd python_reference && python -m unittest discover -s tests -p "test_*.py"
 
 The project features automated CI workflow checks via **GitHub Actions** (`.github/workflows/platform-builds.yml`) that automatically trigger on push/pull requests:
 - ✅ **Unit Tests**: Runs Kotlin desktop JVM tests and Python reference unit tests.
-- 📦 **Cross-Platform Packaging**: Builds `.msi` (Windows), `.deb` (Linux), `.dmg` (macOS), and `.apk` (Android). The iOS workflow currently targets an unsigned Simulator app; a device-installable IPA requires Apple signing and a separate archive/export setup.
+- 📦 **Cross-Platform Packaging**: Builds `.msi` (Windows), `.deb` (Linux), `.dmg` (macOS), and `.apk` (Android). The iOS Simulator job is intentionally deferred while the remaining roadmap work is completed. A device-installable IPA will require Apple signing and a separate archive/export setup.
 
 ---
 
@@ -146,4 +146,4 @@ Detailed design rationale, architectural diagrams, and viva preparation guides a
 
 ## 📄 License & Credits
 
-Created as part of the **Innovation & Design Thinking Lab**. Medical guidance summarized from publicly available guidelines by the **Red Cross**, **NHS**, and **WHO**.
+Created as part of the **Innovation & Design Thinking Lab**. Medical-awareness content is summarized from the references listed in the app, including the **American Red Cross**, **British Red Cross**, **NHS**, **Government of India ERSS 112**, and **Mayo Clinic**.
