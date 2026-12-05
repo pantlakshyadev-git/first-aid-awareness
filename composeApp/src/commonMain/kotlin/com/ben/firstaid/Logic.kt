@@ -46,16 +46,53 @@ internal fun allAnswered(situation: Situation, answers: Map<String, String>): Bo
 /** Returns a list of problems. An empty list means the data is valid. */
 internal fun validateData(data: FirstAidData): List<String> {
     val errors = mutableListOf<String>()
-    if (data.situations.map { it.id }.toSet().size != data.situations.size) errors += "Duplicate situation IDs"
+
+    fun duplicates(values: List<String>): Boolean = values.size != values.toSet().size
+
+    if (duplicates(data.sources.map { it.id })) errors += "Duplicate source IDs"
+    if (duplicates(data.situations.map { it.id })) errors += "Duplicate situation IDs"
+    if (duplicates(data.lessons.map { it.id })) errors += "Duplicate lesson IDs"
+    if (duplicates(data.kitItems.map { it.id })) errors += "Duplicate kit item IDs"
+
     val sourceIds = data.sources.map { it.id }.toSet()
+    for (source in data.sources) {
+        if (source.id.isBlank() || source.organization.isBlank() || source.title.isBlank()) {
+            errors += "Incomplete source: ${source.id}"
+        }
+    }
+
     for (s in data.situations) {
+        if (s.id.isBlank() || s.title.isBlank()) errors += "Missing situation identity or title"
         if (s.questions.isEmpty() || s.pathways.isEmpty()) {
             errors += "Incomplete situation: ${s.id}"
             continue
         }
-        val optionValues = s.questions.associate { q -> q.id to q.options.map { it.value }.toSet() }
+        if (duplicates(s.questions.map { it.id })) errors += "Duplicate question IDs in ${s.id}"
+        if (duplicates(s.pathways.map { it.id })) errors += "Duplicate pathway IDs in ${s.id}"
+        if (duplicates(s.sourceIds)) errors += "Duplicate source references in ${s.id}"
+
+        val optionValues = mutableMapOf<String, Set<String>>()
+        for (q in s.questions) {
+            if (q.id.isBlank() || q.text.isBlank()) errors += "Incomplete question in ${s.id}"
+            if (q.options.size < 2) errors += "Question '${q.id}' needs at least two options in ${s.id}"
+            if (duplicates(q.options.map { it.value })) errors += "Duplicate option values in ${s.id}/${q.id}"
+            if (q.options.any { it.label.isBlank() || it.value.isBlank() }) {
+                errors += "Blank option label or value in ${s.id}/${q.id}"
+            }
+            optionValues[q.id] = q.options.map { it.value }.toSet()
+        }
+
         val pathwayIds = s.pathways.map { it.id }.toSet()
         if (s.defaultPathway !in pathwayIds) errors += "Bad default pathway in ${s.id}"
+        for (pathway in s.pathways) {
+            if (pathway.id.isBlank() || pathway.title.isBlank()) errors += "Incomplete pathway in ${s.id}"
+            if (pathway.guidance.isEmpty() || pathway.guidance.any { it.isBlank() }) {
+                errors += "Missing or blank guidance in ${s.id}/${pathway.id}"
+            }
+            if (pathway.professionalHelp.any { it.isBlank() }) {
+                errors += "Blank professional-help item in ${s.id}/${pathway.id}"
+            }
+        }
         for (rule in s.rules) {
             if (rule.pathway !in pathwayIds) errors += "Unknown pathway '${rule.pathway}' in ${s.id}"
             for ((questionId, value) in rule.conditions) {
@@ -71,12 +108,35 @@ internal fun validateData(data: FirstAidData): List<String> {
             if (sourceId !in sourceIds) errors += "Unknown source '$sourceId' in ${s.id}"
         }
     }
-    for (q in data.quizQuestions) {
-        if (q.answer !in q.options) errors += "Quiz answer not in options: ${q.question}"
+
+    for (lesson in data.lessons) {
+        if (lesson.id.isBlank() || lesson.title.isBlank() || lesson.summary.isBlank()) {
+            errors += "Incomplete lesson: ${lesson.id}"
+        }
+        if (lesson.sections.isEmpty()) errors += "Lesson has no sections: ${lesson.id}"
+        for ((index, section) in lesson.sections.withIndex()) {
+            if (section.size != 2 || section.any { it.isBlank() }) {
+                errors += "Invalid section ${index + 1} in lesson ${lesson.id}"
+            }
+        }
+    }
+
+    for (item in data.kitItems) {
+        if (item.id.isBlank() || item.name.isBlank() || item.purpose.isBlank()) {
+            errors += "Incomplete kit item: ${item.id}"
+        }
+    }
+
+    for ((index, q) in data.quizQuestions.withIndex()) {
+        if (q.category.isBlank() || q.question.isBlank()) errors += "Incomplete quiz question ${index + 1}"
+        if (q.options.size < 2) errors += "Quiz question ${index + 1} needs at least two options"
+        if (duplicates(q.options)) errors += "Duplicate options in quiz question ${index + 1}"
+        if (q.options.any { it.isBlank() }) errors += "Blank option in quiz question ${index + 1}"
+        if (q.answer.isBlank() || q.answer !in q.options) errors += "Quiz answer not in options: ${q.question}"
+        if (q.explanation.isBlank()) errors += "Missing explanation: ${q.question}"
     }
     return errors
 }
-
 // ---------------------------------------------------------------------------
 // Search (port of python_reference/core/search_engine.py)
 // ---------------------------------------------------------------------------
