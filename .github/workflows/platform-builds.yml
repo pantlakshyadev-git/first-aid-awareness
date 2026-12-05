@@ -126,6 +126,9 @@ jobs:
       - name: Generate Xcode project
         working-directory: iosApp
         run: xcodegen generate
+      - name: Diagnose Compose iOS resource synchronization
+        continue-on-error: true
+        run: ./gradlew :composeApp:syncComposeResourcesForIos --stacktrace --info
       - name: Build iOS Simulator app
         run: |
           xcodebuild \
