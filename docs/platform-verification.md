@@ -21,6 +21,6 @@ A green workflow proves the automated build steps and tests pass. It does not pr
 10. Airplane mode: everything except "Open link" still works.
 
 ## Platform notes
-- iOS: `iosApp/project.yml` generates the Xcode host project with XcodeGen. CI targets an unsigned iOS Simulator build. A device-installable IPA still requires Apple signing credentials, archive/export configuration, and physical-device testing.
+- iOS: `iosApp/project.yml` generates the Xcode host project with XcodeGen. The iOS Simulator CI job is intentionally deferred until the final roadmap stage. A device-installable IPA still requires Apple signing credentials, archive/export configuration, and physical-device testing.
 - Debian package names must be lowercase without spaces; the build sets `first-aid-awareness`.
 Record failures with the toolchain versions. Do not call a platform verified because the code compiles.
