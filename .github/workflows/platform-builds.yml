@@ -110,8 +110,10 @@ jobs:
 # remains disabled until Apple signing and a device/archive workflow are configured.
 
 
+  # Deferred until the final roadmap stage. Keep the job configuration intact for later re-enabling.
   ios-simulator:
-    name: iOS Simulator build
+    if: ${{ false }}
+    name: iOS Simulator build (deferred)
     needs: tests
     runs-on: macos-15
     steps:
@@ -143,7 +145,7 @@ jobs:
 
   release:
     name: Publish GitHub Release
-    needs: [desktop, android, ios-simulator]
+    needs: [desktop, android]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
