@@ -68,8 +68,22 @@ class DataTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             DataValidator(FakeKB([bad])).validate()
 
+    def test_validator_rejects_duplicate_question_ids(self):
+        bad = good_situation(questions=[
+            {"id": "q1", "text": "One?", "options": [{"label": "A", "value": "a"}, {"label": "B", "value": "b"}]},
+            {"id": "q1", "text": "Two?", "options": [{"label": "A", "value": "a"}, {"label": "B", "value": "b"}]},
+        ])
+        with self.assertRaises(ValueError):
+            DataValidator(FakeKB([bad])).validate()
+
+    def test_validator_rejects_missing_quiz_explanation(self):
+        bad_quiz = [{"category": "Test", "question": "?", "options": ["a", "b"],
+                     "answer": "a", "explanation": ""}]
+        with self.assertRaises(ValueError):
+            DataValidator(FakeKB([good_situation()], bad_quiz)).validate()
+
     def test_validator_rejects_quiz_answer_not_in_options(self):
-        bad_quiz = [{"question": "?", "options": ["a", "b"], "answer": "c"}]
+        bad_quiz = [{"category": "Test", "question": "?", "options": ["a", "b"], "answer": "c", "explanation": "Explanation"}]
         with self.assertRaises(ValueError):
             DataValidator(FakeKB([good_situation()], bad_quiz)).validate()
 
