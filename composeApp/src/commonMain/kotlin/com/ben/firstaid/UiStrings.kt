@@ -62,6 +62,7 @@ internal val hindiUi: Map<String, String> = mapOf(
     "Change answers" to "उत्तर बदलें",
     "All situations" to "सभी स्थितियाँ",
     "Learn" to "सीखें",
+    "Visual summary" to "दृश्य सारांश",
     "Short educational lessons. Read the complete guidance and know when to seek help." to "छोटे शैक्षिक पाठ। पूरा मार्गदर्शन पढ़ें और जानें कि मदद कब लेनी है।",
     "No lesson selected." to "कोई पाठ नहीं चुना गया।",
     "First-Aid Kit Explorer" to "प्राथमिक चिकित्सा किट की जानकारी",
