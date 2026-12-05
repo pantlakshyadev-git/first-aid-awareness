@@ -282,3 +282,55 @@ class NavigationTest {
         assertNull(s.quiz)
     }
 }
+
+
+class LearningProgressTest {
+    @Test
+    fun completed_lessons_are_saved_and_restored() {
+        val store = InMemoryPreferenceStore()
+        val data = fixture()
+        val first = AppState(data, preferenceStore = store)
+        first.markLessonCompleted("l1")
+        assertEquals(setOf("l1"), first.completedLessonIds)
+        assertEquals(setOf("l1"), AppState(data, preferenceStore = store).completedLessonIds)
+    }
+
+    @Test
+    fun unknown_and_duplicate_lesson_completions_are_ignored() {
+        val state = AppState(fixture(), preferenceStore = InMemoryPreferenceStore())
+        state.markLessonCompleted("unknown")
+        state.markLessonCompleted("l1")
+        state.markLessonCompleted("l1")
+        assertEquals(setOf("l1"), state.completedLessonIds)
+    }
+
+    @Test
+    fun quiz_best_score_and_completion_count_are_persisted_once_per_session() {
+        val store = InMemoryPreferenceStore()
+        val state = AppState(fixture(), preferenceStore = store)
+        state.startQuiz()
+        val session = state.quiz!!
+        repeat(session.questions.size) {
+            session.choose(session.current.answer)
+            state.advanceQuiz()
+        }
+        assertEquals(100, state.bestQuizPercent)
+        assertEquals(1, state.completedQuizCount)
+        val restored = AppState(fixture(), preferenceStore = store)
+        assertEquals(100, restored.bestQuizPercent)
+        assertEquals(1, restored.completedQuizCount)
+    }
+
+    @Test
+    fun malformed_saved_progress_is_ignored_or_safely_clamped() {
+        val store = InMemoryPreferenceStore(mapOf(
+            COMPLETED_LESSONS_PREFERENCE_KEY to "unknown|l1",
+            BEST_QUIZ_PERCENT_PREFERENCE_KEY to "150",
+            COMPLETED_QUIZ_COUNT_PREFERENCE_KEY to "-4",
+        ))
+        val state = AppState(fixture(), preferenceStore = store)
+        assertEquals(setOf("l1"), state.completedLessonIds)
+        assertEquals(100, state.bestQuizPercent)
+        assertEquals(0, state.completedQuizCount)
+    }
+}
