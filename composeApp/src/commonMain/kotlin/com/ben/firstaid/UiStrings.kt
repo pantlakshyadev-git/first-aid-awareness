@@ -159,5 +159,10 @@ internal val hindiUi: Map<String, String> = mapOf(
     "Kit" to "किट",
     "More" to "और",
     "Additional tools, references and app settings." to "अतिरिक्त सुविधाएँ, संदर्भ और ऐप की सेटिंग्स।",
+    "Your learning progress" to "आपकी सीखने की प्रगति",
+    "{0} of {1} lessons completed" to "{1} में से {0} पाठ पूरे हुए",
+    "Quizzes completed: {0} · Best score: {1}%" to "पूरी हुई प्रश्नोत्तरी: {0} · सर्वश्रेष्ठ अंक: {1}%",
+    "Mark lesson as completed" to "पाठ पूरा हुआ चिह्नित करें",
+    "Lesson completed" to "पाठ पूरा हो गया",
 
 )
