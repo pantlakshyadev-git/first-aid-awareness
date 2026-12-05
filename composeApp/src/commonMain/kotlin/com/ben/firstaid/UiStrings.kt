@@ -62,6 +62,7 @@ internal val hindiUi: Map<String, String> = mapOf(
     "Change answers" to "उत्तर बदलें",
     "All situations" to "सभी स्थितियाँ",
     "Learn" to "सीखें",
+    "Visual summary" to "दृश्य सारांश",
     "Short educational lessons. Read the complete guidance and know when to seek help." to "छोटे शैक्षिक पाठ। पूरा मार्गदर्शन पढ़ें और जानें कि मदद कब लेनी है।",
     "No lesson selected." to "कोई पाठ नहीं चुना गया।",
     "First-Aid Kit Explorer" to "प्राथमिक चिकित्सा किट की जानकारी",
@@ -155,4 +156,13 @@ internal val hindiUi: Map<String, String> = mapOf(
     "Good start. Revisit the Learn section and try again." to "अच्छी शुरुआत। \"सीखें\" भाग फिर से पढ़ें और दोबारा कोशिश करें।",
     "Use this as a learning checkpoint. Review the topics and try the quiz again." to "इसे सीखने की जाँच के रूप में लें। विषयों को दोहराएँ और प्रश्नोत्तरी फिर से आज़माएँ।",
     "112 is India's unified emergency number for urgent assistance, including ambulance, police and fire services. Some local or state services may also use other numbers." to "112 भारत का एकीकृत आपातकालीन नंबर है, जो एम्बुलेंस, पुलिस और अग्निशमन सेवाओं सहित तत्काल सहायता के लिए है। कुछ स्थानीय या राज्य-स्तरीय सेवाएँ अन्य नंबर भी इस्तेमाल कर सकती हैं।",
+    "Kit" to "किट",
+    "More" to "और",
+    "Additional tools, references and app settings." to "अतिरिक्त सुविधाएँ, संदर्भ और ऐप की सेटिंग्स।",
+    "Your learning progress" to "आपकी सीखने की प्रगति",
+    "{0} of {1} lessons completed" to "{1} में से {0} पाठ पूरे हुए",
+    "Quizzes completed: {0} · Best score: {1}%" to "पूरी हुई प्रश्नोत्तरी: {0} · सर्वश्रेष्ठ अंक: {1}%",
+    "Mark lesson as completed" to "पाठ पूरा हुआ चिह्नित करें",
+    "Lesson completed" to "पाठ पूरा हो गया",
+
 )

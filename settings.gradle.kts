@@ -5,9 +5,9 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-plugins {
-    id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
-}
+// CI and local development use an explicitly installed JDK (Java 21).
+// No Gradle Java toolchain auto-provisioning is configured in this project,
+// so the Foojay resolver plugin is unnecessary here.
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories { google(); mavenCentral() }
