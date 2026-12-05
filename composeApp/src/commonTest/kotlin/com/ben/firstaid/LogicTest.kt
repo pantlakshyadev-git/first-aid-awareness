@@ -3,6 +3,7 @@ package com.ben.firstaid
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -33,9 +34,9 @@ internal fun fixture(): FirstAidData {
         lessons = listOf(Lesson("l1", "Heart awareness", summary = "Heart attack and arrest", sections = listOf(listOf("Heading", "Electricity can be a danger")))),
         kitItems = listOf(KitItem("gloves", "Disposable Gloves", purpose = "Barrier")),
         quizQuestions = listOf(
-            QuizQuestion("Burns", "Q1", listOf("a", "b", "c", "d"), "a"),
-            QuizQuestion("Burns", "Q2", listOf("a", "b", "c", "d"), "b"),
-            QuizQuestion("Choking", "Q3", listOf("a", "b", "c", "d"), "c"),
+            QuizQuestion("Burns", "Q1", listOf("a", "b", "c", "d"), "a", "Explanation 1"),
+            QuizQuestion("Burns", "Q2", listOf("a", "b", "c", "d"), "b", "Explanation 2"),
+            QuizQuestion("Choking", "Q3", listOf("a", "b", "c", "d"), "c", "Explanation 3"),
         ),
     )
 }
@@ -108,6 +109,36 @@ class ValidatorTest {
         val data = fixture().copy(quizQuestions = listOf(QuizQuestion("x", "?", listOf("a", "b"), "c")))
         assertTrue(validateData(data).isNotEmpty())
     }
+
+    @Test
+    fun duplicate_question_ids_are_reported() {
+        val data = fixture()
+        val situation = data.situations.single()
+        val duplicate = situation.questions.last().copy(id = situation.questions.first().id)
+        val broken = situation.copy(questions = situation.questions.dropLast(1) + duplicate)
+        assertTrue(validateData(data.copy(situations = listOf(broken))).any { it.contains("Duplicate question IDs") })
+    }
+
+    @Test
+    fun blank_lesson_sections_are_reported() {
+        val data = fixture()
+        val broken = data.lessons.single().copy(sections = listOf(listOf("Heading", "")))
+        assertTrue(validateData(data.copy(lessons = listOf(broken))).any { it.contains("Invalid section") })
+    }
+
+    @Test
+    fun duplicate_quiz_options_are_reported() {
+        val data = fixture()
+        val broken = data.quizQuestions.first().copy(options = listOf("a", "a", "b"), answer = "a")
+        assertTrue(validateData(data.copy(quizQuestions = listOf(broken))).any { it.contains("Duplicate options") })
+    }
+
+    @Test
+    fun missing_quiz_explanations_are_reported() {
+        val data = fixture()
+        val broken = data.quizQuestions.first().copy(explanation = "")
+        assertTrue(validateData(data.copy(quizQuestions = listOf(broken))).any { it.contains("Missing explanation") })
+    }
 }
 
 class SearchTest {
@@ -151,6 +182,11 @@ class QuizTest {
     }
 
     @Test
+    fun makeQuiz_treats_negative_question_count_as_zero() {
+        assertTrue(makeQuiz(questions, "All", -1, Random(1)).isEmpty())
+    }
+
+    @Test
     fun session_scores_correct_answers_and_locks_after_the_first_choice() {
         val session = QuizSession(listOf(QuizQuestion("c", "Q", listOf("a", "b"), "a")))
         session.choose("b") // wrong
@@ -167,6 +203,19 @@ class QuizTest {
         session.choose("a")
         session.choose("a")
         assertEquals(1, session.score)
+    }
+
+    @Test
+    fun session_ignores_an_option_that_is_not_in_the_question() {
+        val session = QuizSession(listOf(QuizQuestion("c", "Q", listOf("a", "b"), "a")))
+        session.choose("not-an-option")
+        assertFalse(session.answered)
+        assertEquals(0, session.score)
+    }
+
+    @Test
+    fun session_rejects_an_empty_question_list() {
+        assertFailsWith<IllegalArgumentException> { QuizSession(emptyList()) }
     }
 
     @Test
