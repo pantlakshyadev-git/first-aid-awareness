@@ -1178,6 +1178,54 @@
       ],
       "answer": "Keep it still and do not try to straighten it",
       "explanation": "Moving or straightening an injured limb can cause more harm. Keep it supported and arrange professional assessment."
+    },
+    {
+      "category": "Emergency Awareness",
+      "question": "Why should you stop navigating the app during a life-threatening emergency?",
+      "options": [
+        "To avoid delaying professional help",
+        "To complete every quiz first",
+        "To search for more app features",
+        "To record a score"
+      ],
+      "answer": "To avoid delaying professional help",
+      "explanation": "The app is an educational tool. Contact emergency services promptly and follow the operator's instructions instead of spending time navigating the app."
+    },
+    {
+      "category": "First-Aid Kit",
+      "question": "What should you do when a first-aid kit item has been used or is out of date?",
+      "options": [
+        "Replace it and check the kit is ready",
+        "Leave it until the next emergency",
+        "Keep it in the kit unchanged",
+        "Use it anyway"
+      ],
+      "answer": "Replace it and check the kit is ready",
+      "explanation": "Regular kit checks help identify used, damaged or out-of-date supplies so they can be replaced."
+    },
+    {
+      "category": "Burns",
+      "question": "Which home remedy should you avoid putting on a thermal burn?",
+      "options": [
+        "Butter or toothpaste",
+        "A suitable clean dressing",
+        "Clean, cool running water",
+        "Professional care when needed"
+      ],
+      "answer": "Butter or toothpaste",
+      "explanation": "The cited first-aid guidance advises against home remedies such as butter and toothpaste. Use clean, cool running water to cool the burn."
+    },
+    {
+      "category": "Choking",
+      "question": "If a person with severe choking becomes unresponsive, what should happen?",
+      "options": [
+        "Call emergency services and begin CPR if trained",
+        "Give them food or drink",
+        "Leave them alone",
+        "Wait to see if it passes"
+      ],
+      "answer": "Call emergency services and begin CPR if trained",
+      "explanation": "Call 112 and follow the emergency operator's instructions. Begin CPR if you are trained."
     }
   ]
 }
