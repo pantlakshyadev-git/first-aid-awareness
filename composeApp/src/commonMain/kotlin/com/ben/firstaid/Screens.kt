@@ -298,6 +298,7 @@ internal fun LessonScreen(state: AppState) {
     }
     Page {
         PageTitle(lesson.title, lesson.summary)
+        LessonDiagram(lesson)
         lesson.sections.forEach { section ->
             if (section.size >= 2) InfoCard(section[0], section[1])
         }
