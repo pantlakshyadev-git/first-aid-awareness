@@ -30,11 +30,11 @@ The application provides quick, structured, step-by-step guidance during emergen
 
 ## 🏗️ Technology Stack & Architecture
 
-- **Language & Core Framework**: Kotlin 2.1+, Kotlin Multiplatform (KMP)
+- **Language & Core Framework**: Kotlin 2.2.20, Kotlin Multiplatform (KMP)
 - **UI Framework**: Jetpack Compose Multiplatform (Compose for Desktop & Android)
 - **Architecture Pattern**: Unidirectional Data Flow (State & Event model)
 - **Serialization**: `kotlinx.serialization` (JSON parsing)
-- **Build System**: Gradle 8.11+ / AGP 8.8+ / Java 21
+- **Build System**: Gradle 8.14.3 / Android Gradle Plugin 8.11.1 / Java 21
 - **CI/CD**: GitHub Actions (automated cross-platform testing & installer packaging)
 - **Legacy Prototype**: Python 3.12 / Tkinter desktop reference app (`python_reference/`)
 
@@ -101,7 +101,7 @@ first-aid-awareness/
 | **Linux Package** | `.deb` | `./gradlew :composeApp:packageDeb` | `composeApp/build/compose/binaries/main/deb/` |
 | **macOS Installer** | `.dmg` | `./gradlew :composeApp:packageDmg` | `composeApp/build/compose/binaries/main/dmg/` |
 | **Android Debug APK** | `.apk` | `.\gradlew.bat :composeApp:assembleDebug` | `composeApp/build/outputs/apk/debug/` |
-| **iOS App Bundle** | `.ipa` | `./gradlew :composeApp:packageIpa` | `FirstAidAwareness-iOS.ipa` |
+| **iOS Simulator app** | `.app` (unsigned) | Build with the Xcode project generated from `iosApp/project.yml` | `build/ios-simulator/Build/Products/Debug-iphonesimulator/` |
 
 ---
 
@@ -123,18 +123,18 @@ cd python_reference && python -m unittest discover -s tests -p "test_*.py"
 
 The project features automated CI workflow checks via **GitHub Actions** (`.github/workflows/platform-builds.yml`) that automatically trigger on push/pull requests:
 - ✅ **Unit Tests**: Runs Kotlin desktop JVM tests and Python reference unit tests.
-- 📦 **Cross-Platform Packaging**: Builds `.msi` (Windows), `.deb` (Linux), `.dmg` (macOS), `.apk` (Android), and `.ipa` (iOS) packages.
+- 📦 **Cross-Platform Packaging**: Builds `.msi` (Windows), `.deb` (Linux), `.dmg` (macOS), and `.apk` (Android). The iOS workflow currently targets an unsigned Simulator app; a device-installable IPA requires Apple signing and a separate archive/export setup.
 
 ---
 
 ## 📖 Documentation & Viva Resources
 
-Detailed design rationale, architectural diagrams, and viva preparation guides are stored in the [`docs/`](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs) directory:
-- [Architecture Overview](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/architecture.md)
-- [Kotlin Code Map & Viva Guide](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/kotlin_code_map_and_viva.md)
-- [Design Journal](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/design_journal_template.md)
-- [Hindi Translation Notes](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/hindi_translation_notes.md)
-- [Image Credits & Licensing](file:///C:/PROJECTS/first-aid-awareness-main/first-aid-awareness-main/docs/image_credits.md)
+Detailed design rationale, architectural diagrams, and viva preparation guides are stored in the [`docs/`](docs/) directory:
+- [Architecture Overview](docs/architecture.md)
+- [Kotlin Code Map & Viva Guide](docs/kotlin_code_map_and_viva.md)
+- [Design Journal](docs/design_journal_template.md)
+- [Hindi Translation Notes](docs/hindi_translation_notes.md)
+- [Image Credits & Licensing](docs/image_credits.md)
 
 ---
 
