@@ -7,6 +7,10 @@ import androidx.compose.runtime.setValue
 import kotlin.jvm.JvmName
 import kotlin.plus
 
+internal const val COMPLETED_LESSONS_PREFERENCE_KEY = "progress_completed_lessons_v1"
+internal const val BEST_QUIZ_PERCENT_PREFERENCE_KEY = "progress_best_quiz_percent_v1"
+internal const val COMPLETED_QUIZ_COUNT_PREFERENCE_KEY = "progress_completed_quiz_count_v1"
+
 internal enum class Screen(val title: String) {
     Home("Home"),
     Guide("Guided First Aid"),
@@ -41,6 +45,7 @@ internal val Screen.section: Screen
 internal class AppState(
     private val englishData: FirstAidData,
     private val hindiData: FirstAidData? = null,
+    private val preferenceStore: PreferenceStore = InMemoryPreferenceStore(),
 ) {
     @set:JvmName("setLanguageInternal")
     var language by mutableStateOf(AppLanguage.English)
@@ -84,6 +89,45 @@ internal class AppState(
     var quiz by mutableStateOf<QuizSession?>(null)
         private set
 
+    // --- learning progress --------------------------------------------------
+
+    var completedLessonIds by mutableStateOf(
+        preferenceStore.getString(COMPLETED_LESSONS_PREFERENCE_KEY)
+            .orEmpty().split('|').filter { id -> id.isNotBlank() && englishData.lessons.any { it.id == id } }.toSet()
+    )
+        private set
+
+    var bestQuizPercent by mutableStateOf(
+        preferenceStore.getString(BEST_QUIZ_PERCENT_PREFERENCE_KEY)?.toIntOrNull()?.coerceIn(0, 100) ?: 0
+    )
+        private set
+
+    var completedQuizCount by mutableStateOf(
+        preferenceStore.getString(COMPLETED_QUIZ_COUNT_PREFERENCE_KEY)?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+    )
+        private set
+
+    private var recordedQuiz: QuizSession? = null
+
+    fun markLessonCompleted(id: String) {
+        if (englishData.lessons.none { it.id == id } || id in completedLessonIds) return
+        completedLessonIds = completedLessonIds + id
+        preferenceStore.putString(COMPLETED_LESSONS_PREFERENCE_KEY, completedLessonIds.sorted().joinToString("|"))
+    }
+
+    /** Advances the quiz and records its result exactly once when the final answer is submitted. */
+    fun advanceQuiz() {
+        val session = quiz ?: return
+        session.next()
+        if (session.finished && recordedQuiz !== session) {
+            recordedQuiz = session
+            completedQuizCount += 1
+            bestQuizPercent = maxOf(bestQuizPercent, percent(session.score, session.questions.size))
+            preferenceStore.putString(BEST_QUIZ_PERCENT_PREFERENCE_KEY, bestQuizPercent.toString())
+            preferenceStore.putString(COMPLETED_QUIZ_COUNT_PREFERENCE_KEY, completedQuizCount.toString())
+        }
+    }
+
     // --- navigation ---------------------------------------------------------
 
     /** Go to a top-level screen. Back from it returns to Home. */
@@ -123,9 +167,11 @@ internal class AppState(
     fun startQuiz() {
         val questions = makeQuiz(data.quizQuestions, quizCategory, quizCount)
         quiz = if (questions.isEmpty()) null else QuizSession(questions)
+        recordedQuiz = null
     }
 
     fun endQuiz() {
         quiz = null
+        recordedQuiz = null
     }
 }
