@@ -222,7 +222,7 @@ internal fun makeQuiz(
     random: Random = Random.Default,
 ): List<QuizQuestion> {
     val pool = questions.filter { category == "All" || it.category == category }.shuffled(random)
-    return pool.take(count.coerceAtMost(pool.size)).map { it.copy(options = it.options.shuffled(random)) }
+    return pool.take(count.coerceAtLeast(0).coerceAtMost(pool.size)).map { it.copy(options = it.options.shuffled(random)) }
 }
 
 internal fun quizMessage(score: Int, total: Int): String {
@@ -238,6 +238,10 @@ internal fun percent(score: Int, total: Int): Int = if (total == 0) 0 else (scor
 
 /** One run through a quiz. An answer is locked as soon as it is chosen. */
 internal class QuizSession(val questions: List<QuizQuestion>) {
+    init {
+        require(questions.isNotEmpty()) { "A quiz session needs at least one question." }
+    }
+
     var index by mutableStateOf(0)
         private set
     var selected by mutableStateOf<String?>(null)
@@ -252,7 +256,7 @@ internal class QuizSession(val questions: List<QuizQuestion>) {
     val isLast: Boolean get() = index >= questions.lastIndex
 
     fun choose(option: String) {
-        if (finished || selected != null) return
+        if (finished || selected != null || option !in current.options) return
         selected = option
         if (option == current.answer) score += 1
     }
