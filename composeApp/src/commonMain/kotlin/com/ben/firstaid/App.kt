@@ -81,7 +81,7 @@ fun App() {
                 is LoadState.Loading -> StartupMessage(loading = true, problems = emptyList())
                 is LoadState.Failed -> StartupMessage(loading = false, problems = current.problems)
                 is LoadState.Ready -> {
-                    val state = remember(current.data) { AppState(current.data, current.hindi) }
+                    val state = remember(current.data, preferenceStore) { AppState(current.data, current.hindi, preferenceStore) }
                     CompositionLocalProvider(LocalLanguage provides state.language) {
                         MainLayout(state, themeController)
                     }
