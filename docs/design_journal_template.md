@@ -120,7 +120,7 @@ Examples: college students, hostel residents, parents, shopkeepers, security sta
 3. Solution and live demo (Guided First Aid → result → quiz)
 4. What users said when they tested it
 5. Impact (UN SDG 3: Good Health and Well-being) and limits (educational only)
-6. Next steps (Hindi language option, mobile version, expert review)
+6. Next steps (accessibility and learning progress, qualified first-aid review, Hindi-language review, and the deferred iOS build)
 
 **Business model canvas (basic):** customer segments · value proposition · channels · relationships · revenue (free / institutional) · key activities · key resources · partners (Red Cross, colleges) · costs.
 
@@ -128,9 +128,9 @@ Examples: college students, hostel residents, parents, shopkeepers, security sta
 
 ## 7. Viva preparation
 - Why rule-based and not AI? (Easier to test and explain, and it does not claim to diagnose.)
-- Why Python/Tkinter, and why desktop? Why standard library only?
+- Why is Kotlin Multiplatform the main app while the original Python/Tkinter prototype is retained as a reference?
 - How did you check the medical content? (Cite the sources shown on each result.)
-- What are the limits? (Not a diagnosis tool; summarised content; English only.)
+- What are the limits? (Not a diagnosis tool; simplified educational content; English/Hindi drafts still need qualified review; iOS device packaging is deferred.)
 - What did users change in your design?
 - What would you do next?
 

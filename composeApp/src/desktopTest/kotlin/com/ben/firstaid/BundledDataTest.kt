@@ -73,6 +73,15 @@ class BundledDataTest {
     }
 
     @Test
+    fun every_quiz_category_has_at_least_three_questions() {
+        val counts = data.quizQuestions.groupingBy { it.category }.eachCount()
+        assertTrue(counts.isNotEmpty())
+        for ((category, count) in counts) {
+            assertTrue(count >= 3, "$category has only $count questions")
+        }
+    }
+
+    @Test
     fun correct_quiz_answer_is_not_always_the_longest_option() {
         val longest = data.quizQuestions.count { q -> q.options.maxByOrNull { it.length } == q.answer }
         assertTrue(longest * 100 / data.quizQuestions.size <= 60, "answer is the longest option in $longest questions")

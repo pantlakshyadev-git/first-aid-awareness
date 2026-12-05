@@ -1,0 +1,38 @@
+name: FirstAidAwareness
+
+options:
+  bundleIdPrefix: com.ben
+  deploymentTarget:
+    iOS: "15.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+
+targets:
+  FirstAidAwareness:
+    type: application
+    platform: iOS
+    sources:
+      - path: FirstAidAwareness
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ben.firstaid
+        PRODUCT_NAME: FirstAidAwareness
+        INFOPLIST_KEY_CFBundleDisplayName: First Aid Awareness
+        GENERATE_INFOPLIST_FILE: YES
+        TARGETED_DEVICE_FAMILY: "1,2"
+        IPHONEOS_DEPLOYMENT_TARGET: "15.0"
+        CODE_SIGN_STYLE: Automatic
+        FRAMEWORK_SEARCH_PATHS:
+          - "$(inherited)"
+          - "$(SRCROOT)/../composeApp/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)"
+        OTHER_LDFLAGS: "$(inherited) -framework FirstAidAwarenessKit"
+    preBuildScripts:
+      - name: Build Kotlin Multiplatform Framework
+        basedOnDependencyAnalysis: false
+        script: |
+          set -e
+          cd "$SRCROOT/.."
+          ./gradlew :composeApp:embedAndSignAppleFrameworkForXcode

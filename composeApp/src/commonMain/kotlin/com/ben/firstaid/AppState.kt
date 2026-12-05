@@ -22,6 +22,7 @@ internal enum class Screen(val title: String) {
     Sources("Sources"),
     About("About"),
     Settings("Settings"),
+    More("More"),
 }
 
 /** The top-level screen a detail screen belongs to (used to highlight navigation). */
