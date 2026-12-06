@@ -164,5 +164,8 @@ internal val hindiUi: Map<String, String> = mapOf(
     "Quizzes completed: {0} · Best score: {1}%" to "पूरी हुई प्रश्नोत्तरी: {0} · सर्वश्रेष्ठ अंक: {1}%",
     "Mark lesson as completed" to "पाठ पूरा हुआ चिह्नित करें",
     "Lesson completed" to "पाठ पूरा हो गया",
+    "Clear search" to "खोज मिटाएँ",
+    "Switch language to Hindi" to "भाषा हिंदी में बदलें",
+    "Switch language to English" to "भाषा अंग्रेज़ी में बदलें",
 
 )
