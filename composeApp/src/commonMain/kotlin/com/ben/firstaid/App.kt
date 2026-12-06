@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ben.firstaid.generated.resources.Res
@@ -235,6 +237,9 @@ private fun TopBar(state: AppState) {
                 }
             }
             if (state.hasHindi) {
+                val languageActionDescription = tr(
+                    if (state.language == AppLanguage.Hindi) "Switch language to English" else "Switch language to Hindi"
+                )
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = Color.White.copy(alpha = 0.2f),
@@ -244,6 +249,7 @@ private fun TopBar(state: AppState) {
                         onClick = {
                             state.setLanguage(if (state.language == AppLanguage.Hindi) AppLanguage.English else AppLanguage.Hindi)
                         },
+                        modifier = Modifier.semantics { contentDescription = languageActionDescription },
                         colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                     ) {
