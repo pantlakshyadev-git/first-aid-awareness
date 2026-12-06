@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.plus
@@ -393,6 +395,7 @@ internal fun KitDetailScreen(state: AppState) {
 internal fun SearchScreen(state: AppState) {
     var selectedFilter by remember { mutableStateOf<SearchType?>(null) }
     val results = remember(state.query, state.language) { search(state.data, state.query) }
+    val clearSearchDescription = tr("Clear search")
     val filteredResults = remember(results, selectedFilter) {
         if (selectedFilter == null) results else results.filter { it.type == selectedFilter }
     }
@@ -406,7 +409,10 @@ internal fun SearchScreen(state: AppState) {
             leadingIcon = { IconGlyph(AppIcon.Search, Modifier.size(20.dp), AppBlue) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
-                    IconButton(onClick = { state.query = "" }) {
+                    IconButton(
+                        onClick = { state.query = "" },
+                        modifier = Modifier.semantics { contentDescription = clearSearchDescription },
+                    ) {
                         Text("\u2715", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
