@@ -127,6 +127,12 @@ The project features automated CI workflow checks via **GitHub Actions** (`.gith
 
 ---
 
+## 🌐 Download Website
+
+A responsive download portal for the Android APK, Windows MSI, Linux DEB, and macOS DMG is maintained in [`download-site/`](download-site/). It reads the latest published GitHub Release and displays individual installer links, release details, file sizes, and SHA-256 checksums. Deployment instructions are in [Download Website Deployment](docs/download-website-deployment.md). The portal becomes public after GitHub Pages is enabled and the website changes are merged to `main`.
+
+---
+
 ## 📖 Documentation & Viva Resources
 
 Detailed design rationale, architectural diagrams, and viva preparation guides are stored in the [`docs/`](docs/) directory:
