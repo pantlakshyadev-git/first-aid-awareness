@@ -28,6 +28,7 @@ internal enum class AppIcon {
     Sources,
     About,
     Settings,
+    More,
     Burns,
     Bleeding,
     Choking,
@@ -90,6 +91,11 @@ internal fun iconOps(icon: AppIcon): List<IconOp> = when (icon) {
         LineOp(9f, 12f, 16f, 12f, 2f),
         LineOp(9f, 15.5f, 16f, 15.5f, 2f),
         LineOp(9f, 19f, 13f, 19f, 2f),
+    )
+    AppIcon.More -> listOf(
+        CircleOp(5f, 12f, 1.6f, true),
+        CircleOp(12f, 12f, 1.6f, true),
+        CircleOp(19f, 12f, 1.6f, true),
     )
     AppIcon.About -> listOf(
         CircleOp(12f, 12f, 9.5f, false),
@@ -210,6 +216,7 @@ internal fun screenIcon(screen: Screen): AppIcon = when (screen.section) {
     Screen.Sources -> AppIcon.Sources
     Screen.About -> AppIcon.About
     Screen.Settings -> AppIcon.Settings
+    Screen.More -> AppIcon.More
     else -> AppIcon.Guide
 }
 

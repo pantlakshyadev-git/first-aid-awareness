@@ -5,6 +5,11 @@ on:
   pull_request:
   workflow_dispatch:
 
+# Keep only the newest run for each branch or pull request while iterating.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -56,6 +61,30 @@ jobs:
       - name: Package desktop app (macOS)
         if: runner.os == 'macOS'
         run: ./gradlew :composeApp:packageDmg
+      - name: Upload Windows installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FirstAidAwareness-Windows-msi
+          path: composeApp/build/compose/binaries/main/msi/*.msi
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload Linux package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FirstAidAwareness-Linux-deb
+          path: composeApp/build/compose/binaries/main/deb/*.deb
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload macOS disk image
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: FirstAidAwareness-macOS-dmg
+          path: composeApp/build/compose/binaries/main/dmg/*.dmg
+          if-no-files-found: error
+          retention-days: 30
 
   android:
     name: Android debug build
@@ -74,11 +103,24 @@ jobs:
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
       - name: Build Android debug APK
         run: ./gradlew :composeApp:assembleDebug
+      - name: Upload Android debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FirstAidAwareness-Android-debug-apk
+          path: composeApp/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 30
 
-  ios:
-    name: iOS app build (.ipa package)
+# The iOS host app is built for the Simulator here. A device-installable IPA
+# remains disabled until Apple signing and a device/archive workflow are configured.
+
+
+  # Deferred until the final roadmap stage. Keep the job configuration intact for later re-enabling.
+  ios-simulator:
+    if: ${{ false }}
+    name: iOS Simulator build (deferred)
     needs: tests
-    runs-on: macos-latest
+    runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -86,47 +128,47 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: gradle/actions/setup-gradle@v4
-      - name: Build iOS Release Framework
-        run: ./gradlew :composeApp:linkReleaseFrameworkIosArm64
-      - name: Create iOS App Bundle & IPA Package
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: iosApp
+        run: xcodegen generate
+      - name: Diagnose Compose iOS resource synchronization
+        continue-on-error: true
+        run: ./gradlew :composeApp:syncComposeResourcesForIos --stacktrace --info
+      - name: Build iOS Simulator app
         run: |
-          mkdir -p Payload/FirstAidAwareness.app
-          cp -R composeApp/build/bin/iosArm64/releaseFramework/FirstAidAwarenessKit.framework Payload/FirstAidAwareness.app/
-          cat << 'EOF' > Payload/FirstAidAwareness.app/Info.plist
-          <?xml version="1.0" encoding="UTF-8"?>
-          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
-          <plist version="1.0">
-          <dict>
-              <key>CFBundleExecutable</key>
-              <string>FirstAidAwareness</string>
-              <key>CFBundleIdentifier</key>
-              <string>com.ben.firstaid</string>
-              <key>CFBundleName</key>
-              <string>First Aid Awareness</string>
-              <key>CFBundlePackageType</key>
-              <string>APPL</string>
-              <key>CFBundleShortVersionString</key>
-              <string>1.0.0</string>
-              <key>CFBundleVersion</key>
-              <string>1</string>
-              <key>LSRequiresIPhoneOS</key>
-              <true/>
-              <key>UIRequiredDeviceCapabilities</key>
-              <array>
-                  <string>arm64</string>
-              </array>
-              <key>UISupportedInterfaceOrientations</key>
-              <array>
-                  <string>UIInterfaceOrientationPortrait</string>
-                  <string>UIInterfaceOrientationLandscapeLeft</string>
-                  <string>UIInterfaceOrientationLandscapeRight</string>
-              </array>
-          </dict>
-          </plist>
-          EOF
-          zip -r FirstAidAwareness-iOS.ipa Payload
-      - name: Upload iOS .ipa Artifact
-        uses: actions/upload-artifact@v4
+          xcodebuild \
+            -project iosApp/FirstAidAwareness.xcodeproj \
+            -scheme FirstAidAwareness \
+            -sdk iphonesimulator \
+            -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build/ios-simulator \
+            CODE_SIGNING_ALLOWED=NO \
+            build
+
+  release:
+    name: Publish GitHub Release
+    needs: [desktop, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all platform installers
+        uses: actions/download-artifact@v4
         with:
-          name: FirstAidAwareness-iOS.ipa
-          path: FirstAidAwareness-iOS.ipa
+          path: release-assets
+          merge-multiple: true
+      - name: Generate SHA-256 checksums
+        working-directory: release-assets
+        run: sha256sum * > SHA256SUMS
+      - name: Publish release and attach installers
+        uses: softprops/action-gh-release@v2
+        with:
+          name: First Aid Awareness ${{ github.ref_name }}
+          generate_release_notes: true
+          fail_on_unmatched_files: true
+          files: |
+            release-assets/*

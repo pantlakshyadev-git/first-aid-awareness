@@ -12,6 +12,10 @@ class EngineTests(unittest.TestCase):
         quiz = QuizEngine(self.kb.quiz_questions()).make_quiz("All", 5)
         self.assertEqual(len(quiz), 5)
 
+    def test_negative_quiz_count_returns_no_questions(self):
+        quiz = QuizEngine(self.kb.quiz_questions()).make_quiz("All", -1)
+        self.assertEqual(quiz, [])
+
     def test_quiz_options_shuffled_but_answer_kept(self):
         for q in QuizEngine(self.kb.quiz_questions()).make_quiz("All", 20):
             self.assertIn(q["answer"], q["options"])

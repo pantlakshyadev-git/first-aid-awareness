@@ -9,7 +9,8 @@ class QuizEngine:
                 if not category or category == "All" or q["category"] == category]
         random.shuffle(pool)
         quiz = []
-        for q in pool[:min(count, len(pool))]:
+        safe_count = max(0, min(count, len(pool)))
+        for q in pool[:safe_count]:
             q = dict(q)                      # copy so the stored data keeps its order
             q["options"] = random.sample(q["options"], len(q["options"]))
             quiz.append(q)

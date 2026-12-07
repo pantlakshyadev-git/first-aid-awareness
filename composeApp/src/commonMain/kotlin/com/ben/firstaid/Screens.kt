@@ -23,6 +23,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlin.plus
@@ -54,6 +56,19 @@ internal fun HomeScreen(state: AppState) {
     Page {
         PageTitle(tr("Be prepared to help"), tr("A simple offline-first guide to first-aid awareness."))
         if (state.hasHindi) LanguagePicker(state)
+        AppCard {
+            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(tr("Your learning progress"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                Text(tr("{0} of {1} lessons completed", state.completedLessonIds.size, data.lessons.size))
+                LinearProgressIndicator(
+                    progress = { if (data.lessons.isEmpty()) 0f else state.completedLessonIds.size.toFloat() / data.lessons.size },
+                    modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp)),
+                    color = AppBlue,
+                    trackColor = SoftBlue,
+                )
+                Text(tr("Quizzes completed: {0} · Best score: {1}%", state.completedQuizCount, state.bestQuizPercent))
+            }
+        }
         if (state.language == AppLanguage.Hindi) {
             InfoCard(
                 "अनुवाद सूचना",
@@ -95,6 +110,29 @@ internal fun HomeScreen(state: AppState) {
                 body = tr(entry.description) + "\n" + meta,
                 icon = screenIcon(entry.screen),
                 onClick = { state.openTab(entry.screen) },
+            )
+        }
+    }
+}
+
+@Composable
+internal fun MoreScreen(state: AppState) {
+    val entries = listOf(
+        Screen.Quiz to "Practise your understanding with a short quiz.",
+        Screen.Search to "Find topics across lessons, guidance and kit items.",
+        Screen.Emergency to "Review key emergency reminders.",
+        Screen.Sources to "Review references used by the educational content.",
+        Screen.About to "Project purpose and safety disclaimer.",
+        Screen.Settings to "Choose a light, dark or system default theme.",
+    )
+    Page {
+        PageTitle(tr("More"), tr("Additional tools, references and app settings."))
+        entries.forEach { (screen, description) ->
+            InfoCard(
+                title = tr(screen.title),
+                body = tr(description),
+                icon = screenIcon(screen),
+                onClick = { state.openTab(screen) },
             )
         }
     }
@@ -275,8 +313,20 @@ internal fun LessonScreen(state: AppState) {
     }
     Page {
         PageTitle(lesson.title, lesson.summary)
+        LessonDiagram(lesson)
         lesson.sections.forEach { section ->
             if (section.size >= 2) InfoCard(section[0], section[1])
+        }
+        Button(
+            onClick = { state.markLessonCompleted(lesson.id) },
+            enabled = lesson.id !in state.completedLessonIds,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            shape = RoundedCornerShape(12.dp),
+        ) {
+            Text(
+                tr(if (lesson.id in state.completedLessonIds) "Lesson completed" else "Mark lesson as completed"),
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
 }
@@ -345,6 +395,7 @@ internal fun KitDetailScreen(state: AppState) {
 internal fun SearchScreen(state: AppState) {
     var selectedFilter by remember { mutableStateOf<SearchType?>(null) }
     val results = remember(state.query, state.language) { search(state.data, state.query) }
+    val clearSearchDescription = tr("Clear search")
     val filteredResults = remember(results, selectedFilter) {
         if (selectedFilter == null) results else results.filter { it.type == selectedFilter }
     }
@@ -358,7 +409,10 @@ internal fun SearchScreen(state: AppState) {
             leadingIcon = { IconGlyph(AppIcon.Search, Modifier.size(20.dp), AppBlue) },
             trailingIcon = {
                 if (state.query.isNotEmpty()) {
-                    IconButton(onClick = { state.query = "" }) {
+                    IconButton(
+                        onClick = { state.query = "" },
+                        modifier = Modifier.semantics { contentDescription = clearSearchDescription },
+                    ) {
                         Text("\u2715", fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }

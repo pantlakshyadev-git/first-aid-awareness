@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.ben.firstaid.generated.resources.Res
@@ -81,7 +83,7 @@ fun App() {
                 is LoadState.Loading -> StartupMessage(loading = true, problems = emptyList())
                 is LoadState.Failed -> StartupMessage(loading = false, problems = current.problems)
                 is LoadState.Ready -> {
-                    val state = remember(current.data) { AppState(current.data, current.hindi) }
+                    val state = remember(current.data, preferenceStore) { AppState(current.data, current.hindi, preferenceStore) }
                     CompositionLocalProvider(LocalLanguage provides state.language) {
                         MainLayout(state, themeController)
                     }
@@ -179,6 +181,7 @@ private fun ScreenHost(state: AppState, themeController: ThemeController) {
             Screen.Sources -> SourcesScreen(state)
             Screen.About -> AboutScreen()
             Screen.Settings -> SettingsScreen(themeController.mode, themeController::select)
+            Screen.More -> MoreScreen(state)
         }
     }
 }
@@ -234,6 +237,9 @@ private fun TopBar(state: AppState) {
                 }
             }
             if (state.hasHindi) {
+                val languageActionDescription = tr(
+                    if (state.language == AppLanguage.Hindi) "Switch language to English" else "Switch language to Hindi"
+                )
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = Color.White.copy(alpha = 0.2f),
@@ -243,6 +249,7 @@ private fun TopBar(state: AppState) {
                         onClick = {
                             state.setLanguage(if (state.language == AppLanguage.Hindi) AppLanguage.English else AppLanguage.Hindi)
                         },
+                        modifier = Modifier.semantics { contentDescription = languageActionDescription },
                         colors = ButtonDefaults.textButtonColors(contentColor = Color.White),
                         contentPadding = PaddingValues(horizontal = 10.dp, vertical = 2.dp),
                     ) {
@@ -317,8 +324,12 @@ private val bottomItems = listOf(
     Screen.Home to "Home",
     Screen.Guide to "Guide",
     Screen.Learn to "Learn",
-    Screen.Quiz to "Quiz",
-    Screen.Search to "Search",
+    Screen.Kit to "Kit",
+    Screen.More to "More",
+)
+
+private val moreScreens = setOf(
+    Screen.Quiz, Screen.Search, Screen.Emergency, Screen.Sources, Screen.About, Screen.Settings,
 )
 
 @Composable
@@ -328,7 +339,8 @@ private fun BottomNav(state: AppState) {
         tonalElevation = 6.dp,
     ) {
         bottomItems.forEach { (screen, label) ->
-            val selected = state.current.section == screen
+            val selected = state.current.section == screen ||
+                (screen == Screen.More && state.current.section in moreScreens)
             NavigationBarItem(
                 selected = selected,
                 onClick = { state.openTab(screen) },

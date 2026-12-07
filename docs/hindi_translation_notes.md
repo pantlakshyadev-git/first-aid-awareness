@@ -2,7 +2,7 @@
 
 ## What the user sees
 - A language switch: the **हि / EN** button in the top bar, and a **Language / भाषा** card on the Home screen.
-- Menus, buttons, titles and messages switch to Hindi immediately. Answers already chosen are kept.
+- Menus, buttons, titles and messages switch to Hindi immediately. Guided-assessment answers are kept; an in-progress quiz is reset so questions and answer choices cannot mix languages.
 - A notice on the Home screen (Hindi mode) and a note on the About screen say that the Hindi text is a **draft that has not been checked by a medical or Hindi-language expert**.
 - Parts that are not translated yet are shown in English instead of being blank.
 
@@ -25,9 +25,9 @@
 |---|---|
 | Interface text (menus, buttons, messages, About, Emergency) | Draft translation done |
 | 6 guided situations (questions, answers, pathways, disclaimers) | Draft translation done |
-| Lessons (5) | Not translated yet, shown in English |
-| First-aid kit items (10) | Not translated yet, shown in English |
-| Quiz (20 questions) | Not translated yet, shown in English |
+| Lessons (5) | Draft translation done |
+| First-aid kit items (10) | Draft translation done |
+| Quiz (24 questions) | Draft translation done |
 | Source titles and links | Intentionally English (they are the names of the organisations and pages) |
 
 ## Review checklist for a Hindi speaker (ideally someone with first-aid training)

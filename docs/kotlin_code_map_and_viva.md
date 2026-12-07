@@ -52,4 +52,4 @@ See `architecture.md` for the file list. The idea is the same as the Python vers
 
 ## 5. Be ready to say
 - Which parts you wrote, which parts an AI tool helped with, and that you tested and understood them.
-- What is not done: iOS app project, expert review, more situations, Hindi.
+- What is not done: signed, device-installable iOS IPA and physical iPhone testing; review of all first-aid content by qualified professionals; and additional scenarios/content improvements. The English/Hindi content and interface translations are implemented, but translations should still receive a fluent-language and medical-terminology review.

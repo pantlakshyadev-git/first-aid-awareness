@@ -36,6 +36,13 @@ internal fun tr(text: String, vararg args: Any): String = translate(LocalLanguag
 // ---------------------------------------------------------------------------
 
 @Serializable
+internal data class SourceTr(
+    val organization: String = "",
+    val title: String = "",
+    val purpose: String = "",
+)
+
+@Serializable
 internal data class QuestionTr(val text: String = "", val options: Map<String, String> = emptyMap())
 
 @Serializable
@@ -85,6 +92,7 @@ internal data class QuizTr(
 
 @Serializable
 internal data class Translation(
+    val sources: Map<String, SourceTr> = emptyMap(),
     val situations: Map<String, SituationTr> = emptyMap(),
     val lessons: Map<String, LessonTr> = emptyMap(),
     @SerialName("kit_items") val kitItems: Map<String, KitTr> = emptyMap(),
@@ -93,6 +101,14 @@ internal data class Translation(
 
 /** Lays the translated text over the English data. Anything not translated stays English. */
 internal fun FirstAidData.withTranslation(t: Translation): FirstAidData = copy(
+    sources = sources.map { source ->
+        val st = t.sources[source.id] ?: return@map source
+        source.copy(
+            organization = st.organization.ifBlank { source.organization },
+            title = st.title.ifBlank { source.title },
+            purpose = st.purpose.ifBlank { source.purpose },
+        )
+    },
     situations = situations.map { s ->
         val st = t.situations[s.id] ?: return@map s
         s.copy(
@@ -161,6 +177,11 @@ internal fun FirstAidData.withTranslation(t: Translation): FirstAidData = copy(
 /** Problems that would make a translation unsafe or inconsistent. Used by the tests. */
 internal fun validateTranslation(english: FirstAidData, t: Translation): List<String> {
     val errors = mutableListOf<String>()
+    for ((sourceId, st) in t.sources) {
+        val source = english.sources.firstOrNull { it.id == sourceId }
+        if (source == null) errors += "Unknown source '$sourceId'"
+        else if (st.organization.isBlank() || st.title.isBlank() || st.purpose.isBlank()) errors += "$sourceId: incomplete source translation"
+    }
     for ((sid, st) in t.situations) {
         val s = english.situation(sid)
         if (s == null) {

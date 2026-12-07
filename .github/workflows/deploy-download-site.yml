@@ -1,0 +1,56 @@
+name: Deploy download website
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "download-site/**"
+      - ".github/workflows/deploy-download-site.yml"
+  pull_request:
+    paths:
+      - "download-site/**"
+      - ".github/workflows/deploy-download-site.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Validate and package download website
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Validate required website files
+        run: |
+          test -s download-site/index.html
+          test -s download-site/styles.css
+          test -s download-site/app.js
+          grep -q 'releases/latest' download-site/app.js
+      - name: Check JavaScript syntax
+        run: node --check download-site/app.js
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: download-site
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    name: Deploy to GitHub Pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4

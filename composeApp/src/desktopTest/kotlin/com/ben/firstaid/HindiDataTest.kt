@@ -127,7 +127,7 @@ class HindiDataTest {
     @Test
     fun screen_titles_quiz_categories_and_search_labels_have_hindi_entries() {
         Screen.entries.forEach { assertTrue(it.title in hindiUi, "screen ${it.title}") }
-        listOf("Home", "Guide", "Learn", "Quiz", "Search", "All").forEach { assertTrue(it in hindiUi, it) }
+        listOf("Home", "Guide", "Learn", "Kit", "More", "Quiz", "Search", "All").forEach { assertTrue(it in hindiUi, it) }
         SearchType.entries.forEach { assertTrue(it.label in hindiUi, it.label) }
         english.quizQuestions.map { it.category }.distinct().forEach { assertTrue(it in hindiUi, "category $it") }
         listOf(0, 50, 80).forEach { assertTrue(quizMessage(it, 100) in hindiUi, "quiz message at $it%") }
@@ -144,6 +144,17 @@ class HindiDataTest {
                 placeholder.findAll(hi).map { it.value }.toSet(),
                 "placeholders differ: $en",
             )
+        }
+    }
+
+    @Test
+    fun every_source_reference_is_translated_into_hindi() {
+        for (en in english.sources) {
+            val hi = hindi.sources.first { it.id == en.id }
+            assertNotEquals(en.organization, hi.organization, en.id)
+            assertNotEquals(en.title, hi.title, en.id)
+            assertNotEquals(en.purpose, hi.purpose, en.id)
+            assertTrue(hasDevanagari(hi.organization) && hasDevanagari(hi.title) && hasDevanagari(hi.purpose), en.id)
         }
     }
 
