@@ -7,6 +7,10 @@ on:
     paths:
       - "download-site/**"
       - ".github/workflows/deploy-download-site.yml"
+  pull_request:
+    paths:
+      - "download-site/**"
+      - ".github/workflows/deploy-download-site.yml"
   workflow_dispatch:
 
 permissions:
@@ -31,12 +35,15 @@ jobs:
           test -s download-site/styles.css
           test -s download-site/app.js
           grep -q 'releases/latest' download-site/app.js
+      - name: Check JavaScript syntax
+        run: node --check download-site/app.js
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: download-site
 
   deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     name: Deploy to GitHub Pages
     environment:
       name: github-pages
