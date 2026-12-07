@@ -90,6 +90,16 @@
       const notes = document.getElementById("releaseNotes");
       if (notes && typeof release.html_url === "string" && release.html_url.startsWith("https://github.com/")) notes.href = release.html_url;
 
+      const checksumAsset = assets.find((asset) => asset.name.toLowerCase() === "sha256sums");
+      const checksumLink = document.getElementById("checksumsLink");
+      if (checksumAsset && checksumLink && checksumAsset.browser_download_url) {
+        const checksumUrl = new URL(checksumAsset.browser_download_url);
+        if (checksumUrl.protocol === "https:" && checksumUrl.hostname === "github.com") {
+          checksumLink.href = checksumUrl.href;
+          checksumLink.hidden = false;
+        }
+      }
+
       const missing = platforms.filter((platform) => !assets.some((asset) => asset.name.toLowerCase().endsWith(platform.ext)));
       if (missing.length) {
         setText("releaseMessage", `Some installers are not attached to this release yet: ${missing.map((item) => item.ext.toUpperCase()).join(", ")}.`);
